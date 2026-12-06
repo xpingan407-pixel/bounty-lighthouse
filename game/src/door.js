@@ -1,108 +1,77 @@
 export function paintDoor(ctx, x, y, open, t) {
-  // Compact, flat-shaded iron door; x/y mark the center of the doorway.
-  const w = 46;
-  const h = 66;
-  const left = x - w / 2;
-  const top = y - h / 2;
+  const sway = Math.sin(t * 0.002) * 0.8;
+  const doorX = open ? x + 4 + sway : x;
+  const doorY = y;
 
-  ctx.save();
-
-  // Warm light spilling through the open doorway.
+  // Soft spill from the lamp room, visible only through the open doorway.
   if (open) {
-    const flicker = 0.94 + Math.sin((t || 0) * 0.008) * 0.06;
-    ctx.fillStyle = `rgba(255, 177, 74, ${0.2 * flicker})`;
-    ctx.beginPath();
-    ctx.moveTo(left + 5, top + 7);
-    ctx.lineTo(left - 23, top - 8);
-    ctx.lineTo(left - 29, top + h + 12);
-    ctx.lineTo(left + 5, top + h - 3);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = `rgba(255, 206, 117, ${0.24 * flicker})`;
-    ctx.beginPath();
-    ctx.moveTo(left + 8, top + 12);
-    ctx.lineTo(left - 8, top + 5);
-    ctx.lineTo(left - 12, top + h - 1);
-    ctx.lineTo(left + 8, top + h - 7);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // Stone recess and threshold.
-  ctx.fillStyle = '#302d2b';
-  ctx.fillRect(left - 5, top - 5, w + 10, h + 10);
-  ctx.fillStyle = '#62584a';
-  ctx.fillRect(left - 5, top - 5, w + 10, 4);
-  ctx.fillRect(left - 5, top - 5, 4, h + 10);
-  ctx.fillStyle = '#171b1c';
-  ctx.fillRect(left, top, w, h);
-
-  if (open) {
-    // Dark interior, with a simple lit floor.
-    ctx.fillStyle = '#17130f';
-    ctx.fillRect(left + 3, top + 3, w - 6, h - 6);
-    ctx.fillStyle = '#bc7334';
-    ctx.beginPath();
-    ctx.moveTo(left + 4, top + h - 16);
-    ctx.lineTo(left + w - 4, top + h - 16);
-    ctx.lineTo(left + w - 4, top + h - 4);
-    ctx.lineTo(left + 4, top + h - 4);
-    ctx.closePath();
-    ctx.fill();
-
-    // Door swung open against the left side.
     ctx.save();
-    ctx.translate(left + 4, top + 4);
-    ctx.rotate(-0.17);
-    ctx.fillStyle = '#354044';
-    ctx.fillRect(-2, 0, 13, h - 8);
-    ctx.fillStyle = '#485357';
-    ctx.fillRect(0, 2, 2, h - 12);
-    ctx.fillStyle = '#252c2f';
-    ctx.fillRect(4, 8, 6, 20);
-    ctx.fillRect(4, 34, 6, 18);
-    ctx.fillStyle = '#a97835';
+    ctx.globalAlpha = 0.16 + (Math.sin(t * 0.006) + 1) * 0.035;
+    ctx.fillStyle = '#ffd879';
     ctx.beginPath();
-    ctx.arc(9, h / 2, 2, 0, Math.PI * 2);
+    ctx.moveTo(x - 9, doorY - 22);
+    ctx.lineTo(x + 28, doorY - 33);
+    ctx.lineTo(x + 28, doorY + 28);
+    ctx.lineTo(x - 9, doorY + 22);
+    ctx.closePath();
     ctx.fill();
     ctx.restore();
-  } else {
-    // Closed iron leaf, inset panels and rivets.
-    ctx.fillStyle = '#354044';
-    ctx.fillRect(left + 3, top + 3, w - 6, h - 6);
-    ctx.fillStyle = '#465156';
-    ctx.fillRect(left + 6, top + 6, 3, h - 12);
-    ctx.fillStyle = '#293134';
-    ctx.fillRect(left + 11, top + 9, w - 20, 20);
-    ctx.fillRect(left + 11, top + 35, w - 20, 21);
-    ctx.strokeStyle = '#596267';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(left + 10.5, top + 8.5, w - 20, 21);
-    ctx.strokeRect(left + 10.5, top + 34.5, w - 20, 22);
-
-    // Brass handle and backplate.
-    ctx.fillStyle = '#171b1c';
-    ctx.fillRect(left + w - 13, top + h / 2 - 6, 7, 13);
-    ctx.fillStyle = '#d4a64d';
-    ctx.fillRect(left + w - 11, top + h / 2 - 4, 3, 8);
-    ctx.fillStyle = '#f0ce79';
-    ctx.beginPath();
-    ctx.arc(left + w - 7, top + h / 2, 2, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#a9a18b';
-    for (const ry of [top + 7, top + h - 8]) {
-      for (const rx of [left + 7, left + w - 8]) {
-        ctx.fillRect(rx, ry, 2, 2);
-      }
-    }
   }
 
-  // Bottom sill.
-  ctx.fillStyle = '#76664f';
-  ctx.fillRect(left - 7, top + h + 1, w + 14, 4);
-  ctx.fillStyle = '#a08a67';
-  ctx.fillRect(left - 7, top + h + 1, w + 14, 1);
-  ctx.restore();
+  // Recess and stone surround.
+  ctx.fillStyle = '#514842';
+  ctx.fillRect(x - 13, doorY - 24, 27, 49);
+  ctx.fillStyle = '#938174';
+  ctx.fillRect(x - 16, doorY - 27, 5, 55);
+  ctx.fillRect(x + 11, doorY - 27, 5, 55);
+  ctx.fillRect(x - 16, doorY - 28, 32, 5);
+  ctx.fillStyle = '#b19c83';
+  ctx.fillRect(x - 13, doorY - 23, 2, 46);
+
+  if (open) {
+    // Dark passage behind the swung door.
+    ctx.fillStyle = '#201f25';
+    ctx.fillRect(x - 9, doorY - 21, 19, 43);
+    ctx.fillStyle = '#ffc85d';
+    ctx.globalAlpha = 0.72;
+    ctx.beginPath();
+    ctx.ellipse(x + 2, doorY + 1, 5, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // Iron-plated door, hinged on its left edge when open.
+  const width = open ? 8 : 19;
+  const left = open ? doorX - 11 : doorX - 9;
+  ctx.fillStyle = '#34363a';
+  ctx.fillRect(left, doorY - 21, width, 42);
+  ctx.fillStyle = '#56575a';
+  ctx.fillRect(left + 2, doorY - 19, Math.max(2, width - 4), 38);
+  ctx.fillStyle = '#292b2e';
+  ctx.fillRect(left, doorY - 21, width, 3);
+  ctx.fillRect(left, doorY + 18, width, 3);
+
+  // Rivets and simple iron cross-bracing.
+  ctx.fillStyle = '#aaa39a';
+  for (const ry of [doorY - 16, doorY + 15]) {
+    ctx.beginPath();
+    ctx.arc(left + Math.min(width - 2, 3), ry, 1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (!open) {
+    ctx.fillStyle = '#414346';
+    ctx.fillRect(left + 4, doorY - 10, 11, 2);
+    ctx.fillRect(left + 4, doorY + 8, 11, 2);
+    // Brass latch and rounded handle.
+    ctx.fillStyle = '#d3a64d';
+    ctx.fillRect(left + 14, doorY - 3, 3, 7);
+    ctx.beginPath();
+    ctx.arc(left + 17, doorY + 1, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f1cf79';
+    ctx.fillRect(left + 14, doorY - 3, 1, 4);
+  } else {
+    ctx.fillStyle = '#d3a64d';
+    ctx.fillRect(left + width - 2, doorY - 3, 2, 6);
+  }
 }
