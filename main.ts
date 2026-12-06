@@ -1,10 +1,14 @@
-import { mkdir, cp, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
-import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
+import { cp, mkdir, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { buildDossier, DossierError, type DossierCaps } from "./vendor/makefun-game.ts";
 
-const repoRoot = path.dirname(fileURLToPath(import.meta.url));
-const out = path.resolve(process.env.MAKEFUN_OUTPUT_DIR || '/output');
+const repoRoot = dirname(fileURLToPath(import.meta.url));
+const out = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+
+await mkdir(out, { recursive: true });
+await cp(join(repoRoot, "game"), join(out, "game"), { recursive: true });
+await cp(join(repoRoot, "screenshots"), join(out, "screenshots"), { recursive: true });
 
 const caps: DossierCaps = {
   text_max_bytes: 163840,
@@ -15,12 +19,8 @@ const caps: DossierCaps = {
 };
 
 try {
-  await mkdir(out, { recursive: true });
-  await cp(path.join(repoRoot, 'game'), path.join(out, 'game'), { recursive: true });
-  await cp(path.join(repoRoot, 'screenshots'), path.join(out, 'screenshots'), { recursive: true });
-
-  const contents = buildDossier(out, caps);
-  await writeFile(path.join(out, 'dossier.json'), contents);
+  const contents = await buildDossier(out, caps);
+  await writeFile(join(out, "dossier.json"), contents);
   console.log(contents.length);
 } catch (err) {
   if (err instanceof DossierError) {

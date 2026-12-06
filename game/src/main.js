@@ -29,6 +29,7 @@ export function startGame(canvas) {
     paintCliff(ctx, WIDTH, HEIGHT);
     paintLighthouse(ctx, WIDTH, HEIGHT, game.lampLit, seconds);
 
+    // A shadow and low stone shelf ground the crate in the cliff scene.
     ctx.save();
     ctx.fillStyle = '#0d1116';
     ctx.beginPath();
@@ -45,6 +46,7 @@ export function startGame(canvas) {
     ctx.restore();
     paintCrate(ctx, 620, 512);
     paintDoor(ctx, 1010, 300, !!game.flags.doorOpen, seconds);
+
     ctx.save();
     ctx.translate(250, 292 + Math.sin(seconds * 1.2) * 2);
     ctx.scale(2.6, 2.6);
@@ -149,11 +151,8 @@ export function startGame(canvas) {
 const canvas = document.querySelector('canvas#stage');
 if (canvas) {
   const { game } = startGame(canvas);
-  const params = new URLSearchParams(window.location.search);
-  const shot = params.get('shot');
-
+  const shot = new URLSearchParams(window.location.search).get('shot');
   game.say("Wren: The lamp is out, and the nine o'clock ferry is already past the point.");
-
   if (shot === 'play') {
     game.addItem('hook', 'hook');
     game.addItem('key', 'key');
@@ -163,11 +162,9 @@ if (canvas) {
     game.lampLit = true;
     game.say('The lamp catches, and the beam swings out over the water.');
   }
-
   setInterval(() => {
     const dialogue = document.querySelector('#dialogue');
     if (dialogue) dialogue.textContent = game.log[game.log.length - 1] || '';
-
     const slots = document.querySelectorAll('.inventory-slot');
     [...slots].forEach((slot, index) => {
       const item = game.inventory[index];
